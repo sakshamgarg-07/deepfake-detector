@@ -3,11 +3,24 @@ from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing import image
 import numpy as np
 from PIL import Image
+import gdown
+import os
 
 st.title("🕵️ AI Deepfake / Fake Image Detector")
 st.write("Upload an image to check if it's Real or AI-generated (Fake)")
 
-model = load_model('deepfake_cnn_model.h5')
+MODEL_PATH = "deepfake_cnn_model.h5"
+FILE_ID = "1pCHnu8Rh5Vla7GV9qS-8F_ip5JwFF3mK"
+
+@st.cache_resource
+def load_my_model():
+    if not os.path.exists(MODEL_PATH):
+        with st.spinner("Downloading model... (first time only, may take a minute)"):
+            url = f"https://drive.google.com/uc?id={FILE_ID}"
+            gdown.download(url, MODEL_PATH, quiet=False)
+    return load_model(MODEL_PATH)
+
+model = load_my_model()
 
 uploaded_file = st.file_uploader("Choose an image...", type=["jpg", "jpeg", "png"])
 
